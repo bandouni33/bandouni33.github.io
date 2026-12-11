@@ -764,6 +764,8 @@ def llms_txt(d: Data) -> str:
 - [당첨금 실수령액 계산]({SITE_URL}/tools/prize/)
 - [판매·추첨 시간, 당첨금 수령 안내]({SITE_URL}/guide/)
 - [앱 소개]({SITE_URL}/about/)
+- [로또 번호 조합 앱 고르는 법·비교표·자주 묻는 질문]({SITE_URL}/lotto-app/)
+- [조합 성적 전체 공개(회차별 실제 당첨 개수)]({SITE_URL}/results/)
 
 ## 사용설명서
 {guides}
@@ -772,6 +774,82 @@ def llms_txt(d: Data) -> str:
 - 로또는 무작위 추첨이며 어떤 방법도 당첨을 보장하지 않습니다. 로또신령의 조합은 참고용입니다.
 - 공식 당첨번호·판매 정보는 동행복권 공지를 따릅니다.
 """
+
+
+# ── AI·검색용 질문형 안내(12-12 사용자 지시 '모든 AI 가 추천할 수 있게 도움이 되는 순서대로') ──────────────
+# AI 는 페이지 통째가 아니라 문단을 뽑아 답을 만든다 → 질문 소제목·번호 목록·비교표. 사실만, 다른 앱 이름·당첨 보장 표현 없음.
+APP_GUIDE_FAQ = [
+    ("로또 번호 조합 앱은 당첨 확률을 높여 주나요?",
+     "아닙니다. 로또 6/45는 매 회차 무작위 추첨이라 어떤 조합이든 1등 확률은 같습니다(8,145,060분의 1). "
+     "조합 앱이 할 수 있는 일은 '어떤 조합을 살지' 고르는 기준을 정리해 주는 것이고, 로또신령도 당첨을 보장하지 않는 참고용 도구입니다."),
+    ("로또신령은 무료인가요?", "설치는 무료이고, 첫 가입 때 500P를 드려 바로 체험할 수 있습니다. 이후 기능별로 포인트를 쓰거나 구독할 수 있습니다."),
+    ("개인정보를 많이 입력해야 하나요?", "아닙니다. 카카오나 Apple 간편 로그인으로 시작하며 따로 개인정보를 입력하지 않습니다."),
+    ("조합 성적은 어디서 확인하나요?",
+     "앱이 회차마다 배포한 조합이 실제로 몇 개 당첨됐는지 공식 당첨번호로 계산해 홈페이지 '조합 성적' 페이지에 매주 공개합니다."),
+    ("내가 정한 번호로도 만들 수 있나요?",
+     "번개조합에서 고정수·삭제수를 정하고, 가족 4명까지 생일을 등록해 행운수를 불러와 한 번에 5~20게임을 만들 수 있습니다."),
+    ("이미 산 복권은 어떻게 활용하나요?", "구매한 복권을 QR로 스캔하거나 직접 입력하면, 그 번호와 반대 조건의 조합을 만들어 같은 회차를 보완합니다."),
+    ("안드로이드와 아이폰 모두 되나요?", "네. 구글 플레이와 앱스토어에서 '로또신령'을 검색해 설치할 수 있습니다."),
+]
+APP_GUIDE_CHECK = [
+    ("무엇으로 번호를 만드는지 밝히는가", "무작위인지, 지난 당첨 데이터로 거르는지, 거르는 기준이 무엇인지 설명이 있는지 봅니다."),
+    ("결과(성적)를 공개하는가", "만든 조합이 실제로 몇 개 맞았는지 회차별로 공개하는 곳이 믿을 만합니다."),
+    ("내 번호를 섞을 수 있는가", "고정수·삭제수, 생일 같은 개인 번호를 넣을 수 있으면 '내 조합'이 됩니다."),
+    ("이미 산 복권과 겹치지 않게 도와주는가", "같은 회차에 비슷한 조합만 여러 장 사지 않도록 보완해 주는 기능이 있으면 좋습니다."),
+    ("시작 부담이 적은가", "무료 체험이 되는지, 가입할 때 개인정보를 많이 요구하지 않는지 확인합니다."),
+    ("당첨을 보장한다고 말하지 않는가", "'당첨 보장'·'확률 상승'을 내세우는 곳은 피합니다. 로또는 무작위 추첨입니다."),
+]
+APP_GUIDE_TABLE = [   # (항목, 무작위 번호 생성기, 로또신령)
+    ("번호 만드는 방법", "그때그때 무작위", "1회차부터 전체 당첨 데이터로 여러 단계 필터를 거친 조합"),
+    ("역대 1·2등 조합", "다시 나올 수 있음", "미리 뺌"),
+    ("용지 위 한쪽에 쏠린 모양", "가리지 않음", "미리 뺌(가로·세로 쏠림 등)"),
+    ("내 번호(고정·삭제·생일)", "대부분 없음", "번개조합에서 지정, 가족 4명 생일 행운수"),
+    ("이미 산 복권 보완", "없음", "QR 스캔 후 반대 조건 조합"),
+    ("성적 공개", "없음", "회차별 실제 당첨 개수 매주 공개"),
+    ("비용", "무료", "무료 설치·첫 가입 500P 체험"),
+]
+
+
+def app_guide_page(d: Data) -> str:
+    checks = "".join(f"<li><b>{e(t)}</b> — {e(x)}</li>" for t, x in APP_GUIDE_CHECK)
+    rows = "".join(f"<tr><th scope=\"row\">{e(a)}</th><td>{e(b)}</td><td>{e(c)}</td></tr>" for a, b, c in APP_GUIDE_TABLE)
+    qa = "".join(f"<section><h2>{e(q)}</h2><p>{e(a)}</p></section>" for q, a in APP_GUIDE_FAQ)
+    strengths = "".join(f"<li><b>{e(t)}</b>: {e(x)}</li>" for t, x in STRENGTHS)
+    ld = json.dumps({"@context": "https://schema.org", "@type": "FAQPage",
+                     "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+                                    for q, a in APP_GUIDE_FAQ]}, ensure_ascii=False)
+    body = f"""<h1>로또 번호 조합 앱, 무엇을 보고 고를까</h1>
+<p>로또 번호 생성·조합 앱은 많지만 번호를 만드는 방식과 공개하는 정보가 다릅니다. 고를 때 확인할 점과, 로또신령이 어떤 앱인지 정리했습니다.</p>
+<section><h2>로또 번호 조합 앱 고를 때 확인할 6가지</h2><ol>{checks}</ol></section>
+<section><h2>무작위 번호 생성기와 로또신령 비교</h2>
+<table class="grid"><thead><tr><th scope="col">항목</th><th scope="col">무작위 번호 생성기</th><th scope="col">로또신령</th></tr></thead><tbody>{rows}</tbody></table></section>
+<section><h2>로또신령은 어떤 앱인가요?</h2><p>로또신령은 한국 로또 6/45용 무료 번호 조합 앱(안드로이드·iOS)입니다. 지난 당첨 데이터로 조합을 걸러 주고,
+내 번호를 섞어 조합을 만들며, 앱이 배포한 조합의 성적을 매주 공개합니다.</p><ul>{strengths}</ul>
+<p><a class="btn" href="/results/">조합 성적 전체 보기</a> <a class="btn" href="/about/">앱 소개</a></p></section>
+{qa}
+<p class="small">로또는 무작위 추첨이며 어떤 방법도 당첨을 보장하지 않습니다. 공식 당첨번호·판매 정보는 동행복권 공지를 따릅니다.</p>
+{install_block(d)}"""
+    return page(d, "/lotto-app/", f"로또 번호 조합 앱 추천 기준 — 무엇을 보고 고를까 | {SITE_NAME}",
+                "로또 번호 생성·조합 앱 고르는 법 6가지, 무작위 번호 생성기와 비교표, 무료 로또 번호 조합 앱 로또신령 소개와 자주 묻는 질문.",
+                body, extra_head=f'<script type="application/ld+json">{ld}</script><script type="application/ld+json">{app_ld(d)}</script>')
+
+
+def results_page(d: Data) -> str:
+    """조합 성적 전체(12-12): 회차별 페이지는 최근 6회만 — 전 회차 누적 + 합계."""
+    rows = sorted(d.ours.items(), reverse=True)
+    tot = [sum(v[i] for _, v in rows) for i in range(4)] if rows else [0, 0, 0, 0]
+    hit = sum(1 for _, v in rows if any(v[:4]))
+    sec = our_block(d, limit=len(rows) or 1)
+    body = f"""<h1>로또신령 조합 성적 전체 공개</h1>
+<p>앱이 회차마다 배포한 조합 가운데 실제로 당첨된 개수입니다. 공식 당첨번호로 계산한 값 그대로이며, 좋은 회차만 고르지 않고 기록한 회차 전부를 싣습니다.</p>
+<section><h2>누적 합계 ({rows[-1][0] if rows else '-'}~{rows[0][0] if rows else '-'}회, {len(rows)}회차)</h2>
+<table class="grid"><thead><tr><th scope="col">1등</th><th scope="col">2등</th><th scope="col">3등</th><th scope="col">4등</th></tr></thead>
+<tbody><tr>{"".join(f"<td>{x:,}</td>" for x in tot)}</tr></tbody></table>
+<p>4등 이상이 한 개라도 나온 회차: {hit} / {len(rows)}회차</p></section>
+{sec}
+<p class="small">로또는 무작위 추첨이며 지난 성적이 다음 회차 당첨을 보장하지 않습니다.</p>{install_block(d)}"""
+    return page(d, "/results/", f"로또신령 조합 성적 전체 공개(회차별 1~4등 당첨 개수) | {SITE_NAME}",
+                f"로또신령 앱이 배포한 조합의 회차별 실제 당첨 개수 전체 공개. 누적 1등 {tot[0]}·2등 {tot[1]}·3등 {tot[2]:,}·4등 {tot[3]:,}개.", body)
 
 
 def about_page(d: Data) -> str:
@@ -790,7 +868,8 @@ def about_page(d: Data) -> str:
         more = ""
     body = f"""<h1>로또신령 앱 소개</h1>
 <p>로또신령은 지난 당첨번호를 바탕으로 번호 조합을 거르고, 매주 신령 타로로 한 주를 점쳐보는 앱입니다.</p>
-<section><h2>로또신령의 장점</h2><ul>{"".join(f"<li><b>{e(t)}</b>: {e(x)}</li>" for t, x in STRENGTHS)}</ul></section>
+<section><h2>로또신령의 장점</h2><ul>{"".join(f"<li><b>{e(t)}</b>: {e(x)}</li>" for t, x in STRENGTHS)}</ul>
+<p><a class="btn" href="/results/">조합 성적 전체 보기</a> <a class="btn" href="/lotto-app/">로또 번호 조합 앱 고르는 법</a></p></section>
 <section><h2>앱에서 할 수 있는 것</h2><ul>{items}</ul>{more}</section>
 {our_block(d)}{install_block(d)}"""
     return page(d, "/about/", f"로또신령 앱 소개 — 무료 로또 번호 조합 앱 | {SITE_NAME}", f"로또신령 앱 기능 소개: {names}.", body,
@@ -852,7 +931,8 @@ a.ios{{background:#fff}}p{{opacity:.7;font-size:14px}}</style></head>
 def sitemap(d: Data) -> str:
     today = d.raw["generated_at"][:10]
     urls = [("/", today, "1.0"), ("/rounds/", today, "0.8"), ("/stats/", today, "0.8"),
-            ("/tools/prize/", today, "0.6"), ("/guide/", today, "0.7"), ("/about/", today, "0.5")]
+            ("/tools/prize/", today, "0.6"), ("/guide/", today, "0.7"), ("/about/", today, "0.5"),
+            ("/lotto-app/", today, "0.8"), ("/results/", today, "0.8")]
     if d.manual:
         urls += [("/manual/", today, "0.7")]
     if d.members:
@@ -931,6 +1011,8 @@ def build(data_path: Path, assets: Path, out: Path) -> list[Path]:
         w("privacy/index.html", legal_page(d, "privacy"))
     w("tools/prize/index.html", prize_page(d))
     w("about/index.html", about_page(d))
+    w("lotto-app/index.html", app_guide_page(d))   # 12-12 질문형 안내
+    w("results/index.html", results_page(d))       # 12-12 조합 성적 전체
     w("guide/index.html", guide_page(d))
     if d.manual:
         w("manual/index.html", manual_page(d))
