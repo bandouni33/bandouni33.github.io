@@ -19,6 +19,7 @@ from xml.sax.saxutils import escape as xesc
 HERE = Path(__file__).resolve().parent
 SITE_URL = "https://lottoshinryeong.com"  # 2026-10-21 자체 도메인(가비아, 3년·만기 2029-10-21)
 SITE_NAME = "로또신령"
+OURS_FROM = 1241   # 조합 성적 공개 시작 회차(12-12 사용자 지시)
 import hashlib as _hl
 
 CSS_VER = _hl.md5((HERE / "style.css").read_bytes()).hexdigest()[:8]   # 디자인 파일이 바뀌면 주소가 바뀌어 브라우저가 새로 받음
@@ -36,7 +37,8 @@ class Data:
         self.raw = raw
         self.latest = raw["latest_round"]
         self.draws = {r[0]: {"round": r[0], "date": r[1], "nums": r[2:8], "bonus": r[8]} for r in raw["draws"]}
-        self.ours = {s["round"]: s["rank"] for s in raw.get("our_stats", [])}
+        # 2026-12-12(사용자 지시 '중간에 빠지면 안 되니 1241회부터 공개'): 1241회부터 빠짐없이 이어진 기록만 싣는다(모든 페이지 공통)
+        self.ours = {s["round"]: s["rank"] for s in raw.get("our_stats", []) if s["round"] >= OURS_FROM}
         self.balls = raw["balls"]
         self.links = raw["links"]
         self.tarot = raw["tarot"]
@@ -841,7 +843,7 @@ def results_page(d: Data) -> str:
     hit = sum(1 for _, v in rows if any(v[:4]))
     sec = our_block(d, limit=len(rows) or 1)
     body = f"""<h1>로또신령 조합 성적 전체 공개</h1>
-<p>앱이 회차마다 배포한 조합 가운데 실제로 당첨된 개수입니다. 공식 당첨번호로 계산한 값 그대로이며, 좋은 회차만 고르지 않고 기록한 회차 전부를 싣습니다.</p>
+<p>앱이 회차마다 배포한 조합 가운데 실제로 당첨된 개수입니다. 공식 당첨번호로 계산한 값 그대로이며, 좋은 회차만 고르지 않고 공개를 시작한 {OURS_FROM}회부터 한 회차도 빠짐없이 싣습니다.</p>
 <section><h2>누적 합계 ({rows[-1][0] if rows else '-'}~{rows[0][0] if rows else '-'}회, {len(rows)}회차)</h2>
 <table class="grid"><thead><tr><th scope="col">1등</th><th scope="col">2등</th><th scope="col">3등</th><th scope="col">4등</th></tr></thead>
 <tbody><tr>{"".join(f"<td>{x:,}</td>" for x in tot)}</tr></tbody></table>
