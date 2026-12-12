@@ -420,6 +420,62 @@ else if(R){location.href=R;}else{history.back();}};})();</script>"""
 
 
 # ── 페이지들 ───────────────────────────────────────────────────────────
+def round_story(d: Data, rnd: int) -> str:
+    """2026-12-12(사용자 승인 — 구글이 회차 페이지 890개를 '내용이 거의 같다'며 색인 보류): 회차마다 공식 당첨번호로 계산한
+    '이 회차만의 이야기'를 글로 싣는다(합계 순위·홀짝 비율 빈도·직전 회차와 겹친 수·번호별 몇 회 만의 출현·끝수·다음 회차 재출현)."""
+    if not hasattr(d, "_story_cache"):
+        rs = sorted(d.draws)
+        sums = sorted(sum(d.draws[r]["nums"]) for r in rs)
+        oddc: dict[int, int] = {}
+        for r in rs:
+            k = sum(n % 2 for n in d.draws[r]["nums"]); oddc[k] = oddc.get(k, 0) + 1
+        last: dict[int, int] = {}; gaps: dict[int, dict[int, int | None]] = {}
+        for r in rs:
+            gaps[r] = {n: (r - last[n] if n in last else None) for n in d.draws[r]["nums"]}
+            for n in d.draws[r]["nums"]:
+                last[n] = r
+        d._story_cache = (rs, sums, oddc, gaps)
+    rs, sums, oddc, gaps = d._story_cache
+    dr = d.draws[rnd]; nums = dr["nums"]; tot = len(rs)
+    sm = sum(nums); avg = sum(sums) / tot
+    below = sum(1 for x in sums if x < sm)
+    pct = round(below / tot * 100)
+    lvl = "낮은 편" if pct < 33 else ("높은 편" if pct > 66 else "보통")
+    odd = sum(n % 2 for n in nums)
+    oddp = round(oddc.get(odd, 0) / tot * 100)
+    lines = [f"제{rnd}회({date_kr(dr['date'])}) 로또 6/45 당첨번호는 {', '.join(map(str, nums))}, 보너스 {dr['bonus']}입니다."]
+    lines.append(f"번호 합계는 {sm}으로, 지금까지(1~{rs[-1]}회) 평균 {avg:.0f}보다 {'낮고' if sm < avg else ('높고' if sm > avg else '같고')} "
+                 f"전체 {tot:,}회 가운데 작은 쪽에서 {pct}% 위치라 {lvl}입니다.")
+    lines.append(f"홀수 {odd}개 · 짝수 {6 - odd}개 구성은 전체 회차의 {oddp}%에서 나온 비율입니다.")
+    prev = d.draws.get(rnd - 1)
+    if prev:
+        same = [n for n in nums if n in prev["nums"]]
+        lines.append(f"직전 {rnd - 1}회와 겹친 번호는 " + (f"{', '.join(map(str, same))}번({len(same)}개)입니다." if same else "없습니다."))
+    g = gaps[rnd]
+    first = [n for n in nums if g[n] is None]
+    longest = max((n for n in nums if g[n] is not None), key=lambda n: g[n], default=None)
+    quick = [n for n in nums if g[n] == 1]
+    bits = []
+    if longest is not None and g[longest] and g[longest] > 1:
+        bits.append(f"가장 오래 쉬었다 나온 번호는 {longest}번({g[longest]}회 만)")
+    if quick:
+        bits.append(f"바로 전 회차에 이어 또 나온 번호는 {', '.join(map(str, quick))}번")
+    if first:
+        bits.append(f"이 회차에서 처음 나온 번호는 {', '.join(map(str, first))}번")
+    if bits:
+        lines.append(" · ".join(bits) + "입니다.")
+    ends: dict[int, list[int]] = {}
+    for n in nums:
+        ends.setdefault(n % 10, []).append(n)
+    dup = [v for v in ends.values() if len(v) > 1]
+    lines.append("같은 끝수 번호는 " + (", ".join("·".join(map(str, v)) + f"(끝수 {v[0] % 10})" for v in dup) + "입니다." if dup else "없습니다(6개 모두 끝수가 다름)."))
+    nxt = d.draws.get(rnd + 1)
+    if nxt:
+        again = [n for n in nums if n in nxt["nums"]]
+        lines.append(f"다음 {rnd + 1}회에 다시 나온 번호는 " + (f"{', '.join(map(str, again))}번입니다." if again else "없었습니다."))
+    return "<section><h2>이 회차 한눈에</h2>" + "".join(f"<p>{e(x)}</p>" for x in lines) + "</section>"
+
+
 def round_page(d: Data, rnd: int) -> str:
     dr = d.draws[rnd]
     nums = ", ".join(map(str, dr["nums"]))
@@ -428,7 +484,7 @@ def round_page(d: Data, rnd: int) -> str:
     body = (f'<article class="hero">{seal(rnd)}<div class="title"><h1>제{rnd}회 로또 당첨번호</h1>'
             f'<p class="date">{date_kr(dr["date"])} 추첨</p></div>{balls_row(d, rnd, "big")}</article>'
             f'<div class="cols"><div class="col"><p class="colhead">공식 추첨결과 · 1등 명당</p>{result_block(d, rnd)}</div>'
-            f'<div class="col"><p class="colhead">번호 분석 · 로또신령 기록</p><section><h2>번호 구성</h2>{analysis_block(d, rnd)}</section>{our_block(d, rnd)}'
+            f'<div class="col"><p class="colhead">번호 분석 · 로또신령 기록</p><section><h2>번호 구성</h2>{analysis_block(d, rnd)}</section>{round_story(d, rnd)}{our_block(d, rnd)}'
             f'{talisman_block(d, rnd)}</div></div>'
             f'{install_block(d)}<nav class="pager" aria-label="회차 이동">{prev_}'
             f'<a href="/rounds/">전체 회차</a>{next_}</nav>')
