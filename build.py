@@ -444,7 +444,7 @@ def round_story(d: Data, rnd: int) -> str:
     odd = sum(n % 2 for n in nums)
     oddp = round(oddc.get(odd, 0) / tot * 100)
     lines = [f"제{rnd}회({date_kr(dr['date'])}) 로또 6/45 당첨번호는 {', '.join(map(str, nums))}, 보너스 {dr['bonus']}입니다."]
-    lines.append(f"번호 합계는 {sm}으로, 지금까지(1~{rs[-1]}회) 평균 {avg:.0f}보다 {'낮고' if sm < avg else ('높고' if sm > avg else '같고')} "
+    lines.append(f"번호 합계 {sm} — 지금까지(1~{rs[-1]}회) 평균 {avg:.0f}보다 {'낮고' if sm < avg else ('높고' if sm > avg else '같고')} "
                  f"전체 {tot:,}회 가운데 작은 쪽에서 {pct}% 위치라 {lvl}입니다.")
     lines.append(f"홀수 {odd}개 · 짝수 {6 - odd}개 구성은 전체 회차의 {oddp}%에서 나온 비율입니다.")
     prev = d.draws.get(rnd - 1)
