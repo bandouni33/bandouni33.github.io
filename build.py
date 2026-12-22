@@ -989,30 +989,33 @@ a.ios{{background:#fff}}p{{opacity:.7;font-size:14px}}</style></head>
 APP_WEB_URL = "https://lotto-shinryeong.streamlit.app/"
 _SHARE_CSS = """*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Noto Sans KR',sans-serif;background:#0d1330;color:#fff;text-align:center;padding:40px 16px;word-break:keep-all}
 main{max-width:360px;margin:0 auto}img{width:88px;height:88px;border-radius:20px}h1{font-size:23px;margin:16px 0 20px}
-.m{background:#fee500;color:#191919;text-align:left;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
+.m{background:#fee500;color:#191919;border-radius:14px;padding:12px 16px}
 button,a.b{display:block;width:100%;margin:14px 0 0;padding:16px;border:0;border-radius:14px;font-size:18px;font-weight:800;text-decoration:none;color:#111;background:#ffd54a;font-family:inherit}
-button.s{background:#fff}p{font-size:14px;color:#c3c9de;line-height:1.6}"""
+p{font-size:14px;color:#c3c9de;line-height:1.6}"""
 
 
 def share_page(d: Data) -> str:
+    # 2026-12-22 사용자 지시: 앱 '친구 공유' → 이 페이지 → 버튼 한 번에 보낼 사람 목록(총 2번). 받는 사람이 윗사람일 수 있어 존댓말.
     return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>친구한테 카톡 공유하기 | {SITE_NAME}</title><link rel="icon" href="/img/icon.png"><style>{_SHARE_CSS}</style></head>
-<body><main><img src="/img/icon.png" alt="{SITE_NAME}"><h1>친구한테 카톡 공유하기</h1><div class="m" id="m"></div>
-<button id="send">카톡·문자로 보내기</button><button class="s" id="copy">복사하기</button><p id="n">보낸 뒤 로또신령 앱으로 돌아가세요</p></main>
-<script>(function(){{var c=(new URLSearchParams(location.search).get("c")||"").toUpperCase();if(!/^[2-9A-HJ-NP-Z]{{5}}$/.test(c))c="";
-var url="{SITE_URL}/i/"+(c?"?c="+c:""),text="이번 주 로또 번호 무료로 뽑아봐 🍀\\n설치 안 해도 5조합 바로 나와!"+(c?"\\n소개코드 "+c:"");
-var $=function(i){{return document.getElementById(i)}};$("m").textContent=text+"\\n"+url;
-function copy(){{var t=text+"\\n"+url,ok=function(){{$("n").textContent="복사했어요. 카톡에 붙여 넣어 보내세요."}};
-if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,old);else old();
-function old(){{var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{{document.execCommand("copy");ok()}}catch(e){{}}a.remove()}}}}
-$("copy").onclick=copy;$("send").onclick=function(){{if(navigator.share)navigator.share({{text:text,url:url}}).catch(function(e){{if(e&&e.name!=="AbortError")copy()}});else copy()}};}})();</script></body></html>"""
+<meta name="robots" content="noindex"><title>친구한테 카톡 공유하기 | {SITE_NAME}</title><link rel="icon" href="/img/icon.png"><style>{_SHARE_CSS}
+.m{{background:none;color:#fff;padding:0;line-height:1.8;font-size:16px}}.m b{{color:#ffd54a}}.m small{{display:block;color:#c3c9de;font-size:13px}}#n{{min-height:22px;margin-top:14px}}</style></head>
+<body><main><img src="/img/icon.png" alt="{SITE_NAME}"><h1>친구한테 카톡 공유하기</h1>
+<div class="m">친구 설치·가입 없이 번개 5조합 무료<br>친구가 가입하면 <b>300P</b><small>이미 가입한 친구는 제외</small></div>
+<button id="send">카톡·문자로 보내기</button><p id="n"></p></main>
+<script>(function(){{var q=new URLSearchParams(location.search),c=(q.get("c")||"").toUpperCase(),n=parseInt(q.get("n"),10)||0;if(!/^[2-9A-HJ-NP-Z]{{5}}$/.test(c))c="";
+var url="{SITE_URL}/i/"+(c?"?c="+c:""),text="설치 안 해도 5조합\\n🍀행운 잡고 대박나세요",out=document.getElementById("n");
+if(n>0)out.textContent="가입한 친구 "+n+"명 · "+(n*300).toLocaleString()+"P";
+function copy(){{var t=text+"\\n"+url,ok=function(){{out.textContent="복사했어요. 카톡에 붙여 넣어 보내세요."}};
+function old(){{var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{{document.execCommand("copy");ok()}}catch(e){{}}a.remove()}}
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,old);else old()}}
+document.getElementById("send").onclick=function(){{if(navigator.share)navigator.share({{text:text,url:url}}).catch(function(e){{if(e&&e.name!=="AbortError")copy()}});else copy()}};}})();</script></body></html>"""
 
 
 def invite_page(d: Data) -> str:
     return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>친구가 보낸 무료 5조합 | {SITE_NAME}</title><link rel="icon" href="/img/icon.png">
+<meta name="robots" content="noindex"><title>번개 5조합 무료 | {SITE_NAME}</title><link rel="icon" href="/img/icon.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="{SITE_NAME}">
-<meta property="og:title" content="친구가 보낸 무료 5조합"><meta property="og:description" content="설치·가입 없이 바로 뽑아보기">
+<meta property="og:title" content="번개 5조합 무료"><meta property="og:description" content="설치·가입 없이 바로 뽑아보세요">
 <meta property="og:url" content="{SITE_URL}/i/"><meta property="og:image" content="{SITE_URL}/img/og_invite.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><style>{_SHARE_CSS}</style></head>
 <body><main><img src="/img/icon.png" alt="{SITE_NAME}"><h1>번개 5조합 무료</h1><p>설치·가입 없이 바로 뽑아볼 수 있어요</p>
