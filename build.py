@@ -1021,7 +1021,10 @@ def invite_page(d: Data) -> str:
 <body><main><img src="/img/icon.png" alt="{SITE_NAME}"><h1>번개 5조합 무료</h1><p>설치·가입 없이 바로 뽑아볼 수 있어요</p>
 <a class="b" id="go" href="{APP_WEB_URL}?page=thunder">바로 뽑아보기</a><p>번호 조합은 참고용이며 당첨을 보장하지 않습니다 · 만 19세 이상</p></main>
 <script>(function(){{var c=(new URLSearchParams(location.search).get("c")||"").toUpperCase(),u="{APP_WEB_URL}?page=thunder";
-if(/^[2-9A-HJ-NP-Z]{{5}}$/.test(c))u+="&ref="+c;document.getElementById("go").href=u;location.replace(u);}})();</script></body></html>"""
+if(/^[2-9A-HJ-NP-Z]{{5}}$/.test(c))u+="&ref="+c;
+// 무료 5조합 1회 확인용 방문 번호(이 브라우저에만 저장, 개인정보 아님)
+try{{var v=localStorage.getItem("ln_visit");if(!/^[0-9a-f]{{32}}$/.test(v||"")){{var a=new Uint8Array(16);crypto.getRandomValues(a);v=Array.from(a,function(b){{return("0"+b.toString(16)).slice(-2)}}).join("");localStorage.setItem("ln_visit",v)}}u+="&v="+v}}catch(e){{}}
+document.getElementById("go").href=u;location.replace(u);}})();</script></body></html>"""
 
 
 # ── 검색엔진용 파일 ───────────────────────────────────────────────────
