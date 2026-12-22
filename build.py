@@ -985,6 +985,42 @@ a.ios{{background:#fff}}p{{opacity:.7;font-size:14px}}</style></head>
 <p>무료 · 간단 설치</p></body></html>"""
 
 
+# ── 친구 공유(2026-12-22) ─ /share/?c=코드: 앱에서 열어 휴대폰 공유창(카톡·문자)으로 보내기 / /i/?c=코드: 받은 친구 → 웹 번개조합
+APP_WEB_URL = "https://lotto-shinryeong.streamlit.app/"
+_SHARE_CSS = """*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Noto Sans KR',sans-serif;background:#0d1330;color:#fff;text-align:center;padding:40px 16px;word-break:keep-all}
+main{max-width:360px;margin:0 auto}img{width:88px;height:88px;border-radius:20px}h1{font-size:23px;margin:16px 0 20px}
+.m{background:#fee500;color:#191919;text-align:left;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
+button,a.b{display:block;width:100%;margin:14px 0 0;padding:16px;border:0;border-radius:14px;font-size:18px;font-weight:800;text-decoration:none;color:#111;background:#ffd54a;font-family:inherit}
+button.s{background:#fff}p{font-size:14px;color:#c3c9de;line-height:1.6}"""
+
+
+def share_page(d: Data) -> str:
+    return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>친구한테 공유하기 | {SITE_NAME}</title><link rel="icon" href="/img/icon.png"><style>{_SHARE_CSS}</style></head>
+<body><main><img src="/img/icon.png" alt="{SITE_NAME}"><h1>친구한테 공유하기</h1><div class="m" id="m"></div>
+<button id="send">카톡·문자로 보내기</button><button class="s" id="copy">복사하기</button><p id="n">보낸 뒤 로또신령 앱으로 돌아가세요</p></main>
+<script>(function(){{var c=(new URLSearchParams(location.search).get("c")||"").toUpperCase();if(!/^[2-9A-HJ-NP-Z]{{5}}$/.test(c))c="";
+var url="{SITE_URL}/i/"+(c?"?c="+c:""),text="이번 주 로또 번호 무료로 뽑아봐 🍀\\n설치 안 해도 5조합 바로 나와!"+(c?"\\n소개코드 "+c:"");
+var $=function(i){{return document.getElementById(i)}};$("m").textContent=text+"\\n"+url;
+function copy(){{var t=text+"\\n"+url,ok=function(){{$("n").textContent="복사했어요. 카톡에 붙여 넣어 보내세요."}};
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,old);else old();
+function old(){{var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{{document.execCommand("copy");ok()}}catch(e){{}}a.remove()}}}}
+$("copy").onclick=copy;$("send").onclick=function(){{if(navigator.share)navigator.share({{text:text,url:url}}).catch(function(e){{if(e&&e.name!=="AbortError")copy()}});else copy()}};}})();</script></body></html>"""
+
+
+def invite_page(d: Data) -> str:
+    return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>친구가 보낸 무료 5조합 | {SITE_NAME}</title><link rel="icon" href="/img/icon.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="{SITE_NAME}">
+<meta property="og:title" content="친구가 보낸 무료 5조합"><meta property="og:description" content="설치·가입 없이 바로 뽑아보기">
+<meta property="og:url" content="{SITE_URL}/i/"><meta property="og:image" content="{SITE_URL}/img/og_invite.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><style>{_SHARE_CSS}</style></head>
+<body><main><img src="/img/icon.png" alt="{SITE_NAME}"><h1>번개 5조합 무료</h1><p>설치·가입 없이 바로 뽑아볼 수 있어요</p>
+<a class="b" id="go" href="{APP_WEB_URL}?page=thunder">바로 뽑아보기</a><p>번호 조합은 참고용이며 당첨을 보장하지 않습니다 · 만 19세 이상</p></main>
+<script>(function(){{var c=(new URLSearchParams(location.search).get("c")||"").toUpperCase(),u="{APP_WEB_URL}?page=thunder";
+if(/^[2-9A-HJ-NP-Z]{{5}}$/.test(c))u+="&ref="+c;document.getElementById("go").href=u;location.replace(u);}})();</script></body></html>"""
+
+
 # ── 검색엔진용 파일 ───────────────────────────────────────────────────
 def sitemap(d: Data) -> str:
     today = d.raw["generated_at"][:10]
@@ -1034,6 +1070,7 @@ def build(data_path: Path, assets: Path, out: Path) -> list[Path]:
     if icon.exists():
         Image.open(icon).convert("RGBA").resize((192, 192), Image.LANCZOS).save(out / "img/icon.png", optimize=True)
     shutil.copy(HERE / "og.png", out / "img/og.png")
+    shutil.copy(HERE / "og_invite.png", out / "img/og_invite.png")   # 친구 공유 링크 카드
     shutil.copy(HERE / "og_app.png", out / "img/og_app.png")   # 2026-11-15: /app/ 링크 카드(스레드·페북 첫 댓글)
     # 앱(로또신령 자동조합) 조합 생성 연출 그림 — 앱 저장소 scripts/make_spirit2_gen_anim.py 로 구운 파일(2026-10-20)
     if (HERE / "fx").is_dir():
@@ -1076,6 +1113,8 @@ def build(data_path: Path, assets: Path, out: Path) -> list[Path]:
         w("manual/index.html", manual_page(d))
     w("404.html", notfound_page(d))
     w("app/index.html", app_link_page(d))
+    w("share/index.html", share_page(d))
+    w("i/index.html", invite_page(d))
     if d.members:
         w("members/index.html", members_page(d))
         for n in range(1, 46):
