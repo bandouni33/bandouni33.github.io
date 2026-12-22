@@ -996,8 +996,8 @@ button.s{background:#fff}p{font-size:14px;color:#c3c9de;line-height:1.6}"""
 
 def share_page(d: Data) -> str:
     return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>친구한테 공유하기 | {SITE_NAME}</title><link rel="icon" href="/img/icon.png"><style>{_SHARE_CSS}</style></head>
-<body><main><img src="/img/icon.png" alt="{SITE_NAME}"><h1>친구한테 공유하기</h1><div class="m" id="m"></div>
+<meta name="robots" content="noindex"><title>친구한테 카톡 공유하기 | {SITE_NAME}</title><link rel="icon" href="/img/icon.png"><style>{_SHARE_CSS}</style></head>
+<body><main><img src="/img/icon.png" alt="{SITE_NAME}"><h1>친구한테 카톡 공유하기</h1><div class="m" id="m"></div>
 <button id="send">카톡·문자로 보내기</button><button class="s" id="copy">복사하기</button><p id="n">보낸 뒤 로또신령 앱으로 돌아가세요</p></main>
 <script>(function(){{var c=(new URLSearchParams(location.search).get("c")||"").toUpperCase();if(!/^[2-9A-HJ-NP-Z]{{5}}$/.test(c))c="";
 var url="{SITE_URL}/i/"+(c?"?c="+c:""),text="이번 주 로또 번호 무료로 뽑아봐 🍀\\n설치 안 해도 5조합 바로 나와!"+(c?"\\n소개코드 "+c:"");
