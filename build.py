@@ -985,7 +985,7 @@ a.ios{{background:#fff}}p{{opacity:.7;font-size:14px}}</style></head>
 <p>무료 · 간단 설치</p></body></html>"""
 
 
-# ── 친구 공유(2026-12-22) ─ /share/?c=코드: 앱에서 열어 휴대폰 공유창(카톡·문자)으로 보내기 / /i/?c=코드: 받은 친구 → 웹 번개조합
+# ── 친구 공유(2026-12-22) ─ /share/?c=코드: 앱에서 열어 휴대폰 공유창(카톡·문자)으로 보내기 / /i/?c=코드: 받은 친구 → 앱 메인(2026-12-24 사용자 지시: 번개조합 창이 아니라 메인 바로)
 APP_WEB_URL = "https://lotto-shinryeong.streamlit.app/"
 _SHARE_CSS = """*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Noto Sans KR',sans-serif;background:#0d1330;color:#fff;text-align:center;padding:40px 16px;word-break:keep-all}
 main{max-width:360px;margin:0 auto}img{width:88px;height:88px;border-radius:20px}h1{font-size:23px;margin:16px 0 20px}
@@ -1019,8 +1019,8 @@ def invite_page(d: Data) -> str:
 <meta property="og:url" content="{SITE_URL}/i/"><meta property="og:image" content="{SITE_URL}/img/og_invite.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><style>{_SHARE_CSS}</style></head>
 <body><main><img src="/img/icon.png" alt="{SITE_NAME}"><h1>번개 5조합 무료</h1><p>설치·가입 없이 바로 뽑아볼 수 있어요</p>
-<a class="b" id="go" href="{APP_WEB_URL}?page=thunder">바로 뽑아보기</a><p>번호 조합은 참고용이며 당첨을 보장하지 않습니다 · 만 19세 이상</p></main>
-<script>(function(){{var c=(new URLSearchParams(location.search).get("c")||"").toUpperCase(),u="{APP_WEB_URL}?page=thunder";
+<a class="b" id="go" href="{APP_WEB_URL}?page=main">바로 뽑아보기</a><p>번호 조합은 참고용이며 당첨을 보장하지 않습니다 · 만 19세 이상</p></main>
+<script>(function(){{var c=(new URLSearchParams(location.search).get("c")||"").toUpperCase(),u="{APP_WEB_URL}?page=main";
 if(/^[2-9A-HJ-NP-Z]{{5}}$/.test(c))u+="&ref="+c;
 // 무료 5조합 1회 확인용 방문 번호(이 브라우저에만 저장, 개인정보 아님)
 try{{var v=localStorage.getItem("ln_visit");if(!/^[0-9a-f]{{32}}$/.test(v||"")){{var a=new Uint8Array(16);crypto.getRandomValues(a);v=Array.from(a,function(b){{return("0"+b.toString(16)).slice(-2)}}).join("");localStorage.setItem("ln_visit",v)}}u+="&v="+v}}catch(e){{}}
