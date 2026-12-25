@@ -1033,14 +1033,17 @@ def invite_page(d: Data, topic: str = "") -> str:
 <meta property="og:type" content="website"><meta property="og:site_name" content="{SITE_NAME}">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">
 <meta property="og:url" content="{SITE_URL}/i/{path}"><meta property="og:image" content="{SITE_URL}/img/{img}">
-<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><style>{_SHARE_CSS}</style></head>
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><style>{_SHARE_CSS}
+.w{{width:34px;height:34px;margin:26px auto 14px;border-radius:50%;border:3px solid rgba(255,213,74,.25);border-top-color:#ffd54a;animation:s .8s linear infinite}}@keyframes s{{to{{transform:rotate(360deg)}}}}
+.g{{font-size:17px;color:#fff;font-weight:700}}#go{{visibility:hidden}}#go.on{{visibility:visible}}</style><noscript><style>#go{{visibility:visible}}.w,.g{{display:none}}</style></noscript><link rel="preconnect" href="{APP_WEB_URL}"></head>
 <body><main><img src="/img/icon.png" alt="{SITE_NAME}"><h1>{title}</h1><p>{desc}</p>
+<div class="w" role="status" aria-label="여는 중"></div><p class="g">신령님께 가는 중입니다</p>
 <a class="b" id="go" href="{APP_WEB_URL}?page=main">{go}</a><p>{note} · 만 19세 이상</p></main>
 <script>(function(){{var c=(new URLSearchParams(location.search).get("c")||"").toUpperCase(),u="{APP_WEB_URL}?page=main";
 if(/^[2-9A-HJ-NP-Z]{{5}}$/.test(c))u+="&ref="+c;{sg}
 // 무료 5조합 1회 확인용 방문 번호(이 브라우저에만 저장, 개인정보 아님)
 try{{var v=localStorage.getItem("ln_visit");if(!/^[0-9a-f]{{32}}$/.test(v||"")){{var a=new Uint8Array(16);crypto.getRandomValues(a);v=Array.from(a,function(b){{return("0"+b.toString(16)).slice(-2)}}).join("");localStorage.setItem("ln_visit",v)}}u+="&v="+v}}catch(e){{}}
-document.getElementById("go").href=u;location.replace(u);}})();</script></body></html>"""
+var g=document.getElementById("go");g.href=u;setTimeout(function(){{g.className="b on"}},7000);location.replace(u);}})();</script></body></html>"""
 
 
 # ── 검색엔진용 파일 ───────────────────────────────────────────────────
