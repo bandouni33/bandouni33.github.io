@@ -994,16 +994,27 @@ button,a.b{display:block;width:100%;margin:14px 0 0;padding:16px;border:0;border
 p{font-size:14px;color:#c3c9de;line-height:1.6}"""
 
 
+# 2026-12-25(사용자 지시): 앱 '친구 공유' 버튼의 행사(신년운세 등)에 맞춘 문구. 낱말은 앱 share_event.TOPICS 와 같아야 한다. 빈 낱말 = 평소.
+# (보내기 페이지 안내, 카톡 문구, 받는 페이지 제목, 받는 페이지 설명, 받는 페이지 버튼)
+SHARE_TOPICS = {
+    "": ("친구 설치·가입 없이 번개 5조합 무료", "설치 안 해도 5조합\\n🍀행운 잡고 대박나세요", "번개 5조합 무료", "설치·가입 없이 바로 뽑아보세요", "바로 뽑아보기"),
+    "saju": ("친구가 로그인하면 신년운세 첫 풀이 무료", "2027년 신년운세, 첫 풀이 무료\\n🍀새해 복 많이 받으세요", "2027 신년운세", "생년월일 8자리로 보는 사주풀이 · 첫 풀이 무료", "신년운세 보러 가기"),
+    "qr": ("친구 로또 용지, QR로 바로 당첨확인", "로또 용지 QR로 바로 당첨확인\\n🍀행운 잡고 대박나세요", "로또 QR 당첨확인", "용지 QR을 찍으면 당첨 결과가 바로", "당첨확인 하러 가기"),
+    "tarot": ("친구에게 타로 한 장 보내기", "오늘의 타로 한 장\\n🍀좋은 하루 보내세요", "오늘의 타로 한 장", "신령이 뽑아 주는 카드 한 장", "타로 보러 가기"),
+}
+
+
 def share_page(d: Data) -> str:
     # 2026-12-22 사용자 지시: 앱 '친구 공유' → 이 페이지 → 버튼 한 번에 보낼 사람 목록(총 2번). 받는 사람이 윗사람일 수 있어 존댓말.
     return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>친구한테 카톡 공유하기 | {SITE_NAME}</title><link rel="icon" href="/img/icon.png"><style>{_SHARE_CSS}
 .m{{background:none;color:#fff;padding:0;line-height:1.8;font-size:16px}}.m b{{color:#ffd54a}}.m small{{display:block;color:#c3c9de;font-size:13px}}#n{{min-height:22px;margin-top:14px}}</style></head>
 <body><main><img src="/img/icon.png" alt="{SITE_NAME}"><h1>친구한테 카톡 공유하기</h1>
-<div class="m">친구 설치·가입 없이 번개 5조합 무료<br>친구가 가입하면 <b>300P</b><small>이미 가입한 친구는 제외</small></div>
+<div class="m"><span id="m">{SHARE_TOPICS[""][0]}</span><br>친구가 가입하면 <b>300P</b><small>이미 가입한 친구는 제외</small></div>
 <button id="send">카톡·문자로 보내기</button><p id="n"></p></main>
 <script>(function(){{var q=new URLSearchParams(location.search),c=(q.get("c")||"").toUpperCase(),n=parseInt(q.get("n"),10)||0;if(!/^[2-9A-HJ-NP-Z]{{5}}$/.test(c))c="";
-var url="{SITE_URL}/i/"+(c?"?c="+c:""),text="설치 안 해도 5조합\\n🍀행운 잡고 대박나세요",out=document.getElementById("n");
+var T={{{",".join(f'"{k}":["{v[0]}","{v[1]}"]' for k, v in SHARE_TOPICS.items())}}},t0=q.get("t")||"";if(!T.hasOwnProperty(t0))t0="";
+var url="{SITE_URL}/i/"+(t0?t0+"/":"")+(c?"?c="+c:""),text=T[t0][1],out=document.getElementById("n");document.getElementById("m").textContent=T[t0][0];
 if(n>0)out.textContent="가입한 친구 "+n+"명 · "+(n*300).toLocaleString()+"P";
 function copy(){{var t=text+"\\n"+url,ok=function(){{out.textContent="복사했어요. 카톡에 붙여 넣어 보내세요."}};
 function old(){{var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{{document.execCommand("copy");ok()}}catch(e){{}}a.remove()}}
@@ -1011,15 +1022,18 @@ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeT
 document.getElementById("send").onclick=function(){{if(navigator.share)navigator.share({{text:text,url:url}}).catch(function(e){{if(e&&e.name!=="AbortError")copy()}});else copy()}};}})();</script></body></html>"""
 
 
-def invite_page(d: Data) -> str:
+def invite_page(d: Data, topic: str = "") -> str:
+    _, _, title, desc, go = SHARE_TOPICS[topic]
+    path, img = (f"{topic}/" if topic else ""), (f"og_{topic}.png" if topic else "og_invite.png")
+    note = "재미로 보는 전통 풀이이며 앞일을 보장하지 않습니다" if topic in ("saju", "tarot") else "번호 조합은 참고용이며 당첨을 보장하지 않습니다"
     return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>번개 5조합 무료 | {SITE_NAME}</title><link rel="icon" href="/img/icon.png">
+<meta name="robots" content="noindex"><title>{title} | {SITE_NAME}</title><link rel="icon" href="/img/icon.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="{SITE_NAME}">
-<meta property="og:title" content="번개 5조합 무료"><meta property="og:description" content="설치·가입 없이 바로 뽑아보세요">
-<meta property="og:url" content="{SITE_URL}/i/"><meta property="og:image" content="{SITE_URL}/img/og_invite.png">
+<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">
+<meta property="og:url" content="{SITE_URL}/i/{path}"><meta property="og:image" content="{SITE_URL}/img/{img}">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><style>{_SHARE_CSS}</style></head>
-<body><main><img src="/img/icon.png" alt="{SITE_NAME}"><h1>번개 5조합 무료</h1><p>설치·가입 없이 바로 뽑아볼 수 있어요</p>
-<a class="b" id="go" href="{APP_WEB_URL}?page=main">바로 뽑아보기</a><p>번호 조합은 참고용이며 당첨을 보장하지 않습니다 · 만 19세 이상</p></main>
+<body><main><img src="/img/icon.png" alt="{SITE_NAME}"><h1>{title}</h1><p>{desc}</p>
+<a class="b" id="go" href="{APP_WEB_URL}?page=main">{go}</a><p>{note} · 만 19세 이상</p></main>
 <script>(function(){{var c=(new URLSearchParams(location.search).get("c")||"").toUpperCase(),u="{APP_WEB_URL}?page=main";
 if(/^[2-9A-HJ-NP-Z]{{5}}$/.test(c))u+="&ref="+c;
 // 무료 5조합 1회 확인용 방문 번호(이 브라우저에만 저장, 개인정보 아님)
@@ -1121,6 +1135,10 @@ def build(data_path: Path, assets: Path, out: Path) -> list[Path]:
     w("app/index.html", app_link_page(d))
     w("share/index.html", share_page(d))
     w("i/index.html", invite_page(d))
+    for t in SHARE_TOPICS:
+        if t:
+            w(f"i/{t}/index.html", invite_page(d, t))
+            shutil.copy(HERE / f"og_{t}.png", out / f"img/og_{t}.png")
     if d.members:
         w("members/index.html", members_page(d))
         for n in range(1, 46):
