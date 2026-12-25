@@ -1025,6 +1025,7 @@ document.getElementById("send").onclick=function(){{if(navigator.share)navigator
 def invite_page(d: Data, topic: str = "") -> str:
     _, _, title, desc, go = SHARE_TOPICS[topic]
     path, img = (f"{topic}/" if topic else ""), (f"og_{topic}.png" if topic else "og_invite.png")
+    sg = 'u+="&sg=saju";' if topic == "saju" else ""   # 앱: 사주풀이 → 2027년 전체 운세 버튼을 차례로 깜박여 안내
     note = "재미로 보는 전통 풀이이며 앞일을 보장하지 않습니다" if topic in ("saju", "tarot") else "번호 조합은 참고용이며 당첨을 보장하지 않습니다"
     return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>{title} | {SITE_NAME}</title><link rel="icon" href="/img/icon.png">
@@ -1035,7 +1036,7 @@ def invite_page(d: Data, topic: str = "") -> str:
 <body><main><img src="/img/icon.png" alt="{SITE_NAME}"><h1>{title}</h1><p>{desc}</p>
 <a class="b" id="go" href="{APP_WEB_URL}?page=main">{go}</a><p>{note} · 만 19세 이상</p></main>
 <script>(function(){{var c=(new URLSearchParams(location.search).get("c")||"").toUpperCase(),u="{APP_WEB_URL}?page=main";
-if(/^[2-9A-HJ-NP-Z]{{5}}$/.test(c))u+="&ref="+c;
+if(/^[2-9A-HJ-NP-Z]{{5}}$/.test(c))u+="&ref="+c;{sg}
 // 무료 5조합 1회 확인용 방문 번호(이 브라우저에만 저장, 개인정보 아님)
 try{{var v=localStorage.getItem("ln_visit");if(!/^[0-9a-f]{{32}}$/.test(v||"")){{var a=new Uint8Array(16);crypto.getRandomValues(a);v=Array.from(a,function(b){{return("0"+b.toString(16)).slice(-2)}}).join("");localStorage.setItem("ln_visit",v)}}u+="&v="+v}}catch(e){{}}
 document.getElementById("go").href=u;location.replace(u);}})();</script></body></html>"""
