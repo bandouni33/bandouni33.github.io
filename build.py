@@ -999,6 +999,7 @@ p{font-size:14px;color:#c3c9de;line-height:1.6}"""
 SHARE_TOPICS = {
     "": ("친구 설치·가입 없이 번개 5조합 무료", "설치 안 해도 5조합\\n🍀행운 잡고 대박나세요", "번개 5조합 무료", "설치·가입 없이 바로 뽑아보세요", "바로 뽑아보기"),
     "saju": ("친구가 로그인하면 신년운세 첫 풀이 무료", "2027년 신년운세, 첫 풀이 무료\\n🍀새해 복 많이 받으세요", "2027 신년운세", "생년월일 8자리로 보는 사주풀이 · 첫 풀이 무료", "신년운세 보러 가기"),
+    "pair": ("친구가 로그인하면 두 사람 궁합 첫 풀이 무료", "두 사람 궁합, 첫 풀이 무료\\n🍀좋은 인연 되세요", "두 사람 궁합", "생년월일 8자리로 보는 궁합 · 첫 풀이 무료", "궁합 보러 가기"),
     "qr": ("친구 로또 용지, QR로 바로 당첨확인", "로또 용지 QR로 바로 당첨확인\\n🍀행운 잡고 대박나세요", "로또 QR 당첨확인", "용지 QR을 찍으면 당첨 결과가 바로", "당첨확인 하러 가기"),
     "tarot": ("친구에게 타로 한 장 보내기", "오늘의 타로 한 장\\n🍀좋은 하루 보내세요", "오늘의 타로 한 장", "신령이 뽑아 주는 카드 한 장", "타로 보러 가기"),
 }
@@ -1025,8 +1026,8 @@ document.getElementById("send").onclick=function(){{if(navigator.share)navigator
 def invite_page(d: Data, topic: str = "") -> str:
     _, _, title, desc, go = SHARE_TOPICS[topic]
     path, img = (f"{topic}/" if topic else ""), (f"og_{topic}.png" if topic else "og_invite.png")
-    sg = 'u+="&sg=saju";' if topic == "saju" else ""   # 앱: 사주풀이 → 2027년 전체 운세 버튼을 차례로 깜박여 안내
-    note = "재미로 보는 전통 풀이이며 앞일을 보장하지 않습니다" if topic in ("saju", "tarot") else "번호 조합은 참고용이며 당첨을 보장하지 않습니다"
+    sg = f'u+="&sg={topic}";' if topic in ("saju", "pair") else ""   # 앱: 사주풀이 → 2027년 전체 운세 버튼을 차례로 깜박여 안내
+    note = "재미로 보는 전통 풀이이며 앞일을 보장하지 않습니다" if topic in ("saju", "pair", "tarot") else "번호 조합은 참고용이며 당첨을 보장하지 않습니다"
     return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>{title} | {SITE_NAME}</title><link rel="icon" href="/img/icon.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="{SITE_NAME}">
