@@ -371,7 +371,7 @@ NAV = [("/", "최신 회차"), ("/members/", "신령엔터 45인조"), ("/talism
        ("/about/", "앱 소개")]
 
 
-def page(d: Data, path: str, title: str, desc: str, body: str, *, og_image: str = "/img/og.png",
+def page(d: Data, path: str, title: str, desc: str, body: str, *, og_image: str = "/img/og.png?v=2",
          extra_head: str = "") -> str:
     url = SITE_URL + path
     verify = ""
@@ -972,7 +972,7 @@ def app_link_page(d: Data) -> str:
 <meta name="robots" content="noindex"><title>로또신령 설치</title>
 <meta property="og:type" content="website"><meta property="og:site_name" content="{SITE_NAME}">
 <meta property="og:title" content="로또신령 — 무료 사용 설치"><meta property="og:description" content="간단 설치 · 개인정보 입력 없이 · 첫 가입 500P로 번호 조합 무료 체험">
-<meta property="og:url" content="{SITE_URL}/app/"><meta property="og:image" content="{SITE_URL}/img/og_app.png">
+<meta property="og:url" content="{SITE_URL}/app/"><meta property="og:image" content="{SITE_URL}/img/og_app.png?v=2">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <script>(function(){{var u=navigator.userAgent||"",ios=/iPhone|iPad|iPod/i.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 if(/Android/i.test(u))location.replace("{PLAY_SNS_URL}");else if(ios)location.replace("{APP_STORE_URL}");}})();</script>
