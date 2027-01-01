@@ -1,0 +1,66 @@
+name: 영상 도구 묶음 만들기
+
+# 2027-01-01(사용자 승인 12-27): 토요일 대기조가 매번 내려받던 공개 도구(ffmpeg·한글 글꼴·파이썬 묶음·크로뮴)를 미리 한 파일로 만든다.
+# 공개 도구만 들어간다 — 앱 코드·비밀값 없음. 만든 뒤 새 컴퓨터에서 설치 시험까지 통과해야 올린다.
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: video-tools
+
+jobs:
+  make:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 모으기
+        run: |
+          set -e
+          mkdir -p b/debs b/wheels
+          cp tools/install.sh tools/video_requirements.txt b/
+          sudo apt-get update -qq
+          pip download -q -d b/wheels -r tools/video_requirements.txt
+          pip install -q --no-index --find-links b/wheels -r tools/video_requirements.txt
+          deps=$(python -m playwright install-deps --dry-run chromium | grep -o 'install .*' | tail -1 | tr -d '"' | tr ' ' '\n' | grep -vE '^(install|-.*)$' | tr '\n' ' ')
+          echo "크로뮴 필요: $deps"
+          sudo apt-get clean
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --download-only ffmpeg fonts-noto-cjk fonts-noto-cjk-extra $deps
+          cp /var/cache/apt/archives/*.deb b/debs/
+          PLAYWRIGHT_BROWSERS_PATH=$PWD/b/ms-playwright python -m playwright install chromium
+          du -sh b/*; tar -C b -cf - . | zstd -q -10 -T0 -o video_tools.tar.zst
+          ls -la video_tools.tar.zst; sha256sum video_tools.tar.zst | tee video_tools.sha256
+      - uses: actions/upload-artifact@v4
+        with: {name: tools, path: video_tools.*, compression-level: 0, retention-days: 1}
+
+  test:
+    needs: make
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with: {name: tools}
+      - name: 새 컴퓨터에서 설치 시험
+        run: |
+          set -e
+          sha256sum -c video_tools.sha256
+          mkdir -p /tmp/vt; tar -C /tmp/vt --zstd -xf video_tools.tar.zst
+          time bash /tmp/vt/install.sh
+          ffmpeg -loglevel error -f lavfi -i testsrc=d=1 -c:v libx264 -f null -; python -c "import streamlit,PIL,scipy,edge_tts,libsql,pandas;print('파이썬 묶음 확인')"
+      - name: 올리기(시험 통과한 것만)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view video-tools -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create video-tools -R "$GITHUB_REPOSITORY" -t "영상 도구 묶음" -n "영상 제작용 공개 도구 모음(ffmpeg·Noto CJK 글꼴·파이썬 패키지·Chromium)." --latest=false
+          s=$(cut -c1-12 video_tools.sha256); mv video_tools.tar.zst "video_tools_$s.tar.zst"
+          gh release upload video-tools "video_tools_$s.tar.zst" -R "$GITHUB_REPOSITORY" --clobber
+          echo "올린 묶음: video_tools_$s.tar.zst"; cat video_tools.sha256
